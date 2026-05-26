@@ -1,0 +1,22 @@
+[
+  {
+    "pregunta": "Que es Plantaria?",
+    "respuesta": "Plantaria es una aplicacion Android con backend Laravel para registrar plantas geolocalizadas, subir fotos, anadir observaciones y moderar registros desde un panel web."
+  },
+  {
+    "pregunta": "Que tecnologias usa Plantaria?",
+    "respuesta": "Plantaria usa Kotlin y Jetpack Compose en Android, Laravel en el backend, PostgreSQL con PostGIS para datos geograficos, MapLibre para mapas y Python con pandas para analitica."
+  },
+  {
+    "pregunta": "Para que sirve el panel admin de Plantaria?",
+    "respuesta": "El panel admin sirve para revisar el estado del sistema, moderar registros de plantas, gestionar usuarios, consultar flags, lanzar analiticas y usar un asistente interno de solo lectura."
+  },
+  {
+    "pregunta": "Como se prueba Plantaria en local?",
+    "respuesta": "Plantaria se prueba en local ejecutando scripts/start_local.sh. El backend queda en http://127.0.0.1:8000, Android emulador usa http://10.0.2.2:8000/api/ y PostGIS escucha en el puerto 5433."
+  },
+  {
+    "pregunta": "Que demuestra el laboratorio Plantaria AI Lab?",
+    "respuesta": "Plantaria AI Lab demuestra integraciones de inteligencia artificial para el examen: Ollama, entrenamiento con JSON, MCP, agente autonomo, RAG, RAG con IA, RAG empaquetado en Flask y CSS3D."
+  }
+]

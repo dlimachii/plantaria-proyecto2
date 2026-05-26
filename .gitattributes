@@ -1,0 +1,11 @@
+* text=auto eol=lf
+
+*.docx binary
+*.jar binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+
+docs/** linguist-documentation
+TFG/** linguist-documentation

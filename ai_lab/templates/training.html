@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Entrenamiento IA con JSON - Plantaria AI Lab{% endblock %}
+
+{% block content %}
+  <section class="page-header">
+    <p class="eyebrow">{{ section.exam_label }}</p>
+    <h1>{{ section.title }}</h1>
+    <p>{{ section.summary }}</p>
+  </section>
+
+  <section class="work-panel training-layout">
+    <div class="panel-main">
+      <form class="lab-form" method="post">
+        <div class="form-row">
+          <label for="qa_json">Pares pregunta/respuesta en JSON</label>
+          <textarea id="qa_json" name="qa_json" class="code-textarea" rows="12">{{ qa_json }}</textarea>
+        </div>
+
+        <div class="form-row">
+          <label for="question">Pregunta de prueba</label>
+          <input id="question" name="question" type="text" value="{{ question }}" placeholder="Escribe una pregunta relacionada con el JSON entrenado.">
+        </div>
+
+        <div class="button-row">
+          <button class="primary-button" type="submit" name="action" value="compare">Entrenar y comparar</button>
+          <button class="secondary-button" type="submit" name="action" value="before">Probar antes</button>
+          <button class="secondary-button" type="submit" name="action" value="train">Solo entrenar</button>
+          <button class="secondary-button" type="submit" name="action" value="after">Probar despues</button>
+        </div>
+      </form>
+
+      {% if json_error %}
+        <section class="result-block error">
+          <div class="result-header">
+            <h2>Error en el JSON</h2>
+          </div>
+          <p>{{ json_error }}</p>
+        </section>
+      {% endif %}
+
+      {% if training_result %}
+        <section class="result-block success">
+          <div class="result-header">
+            <h2>Entrenamiento completado</h2>
+            <span>{{ training_result.pairs_count }} pares</span>
+          </div>
+          <div class="metric-grid compact">
+            <div>
+              <span>Pares aprendidos</span>
+              <strong>{{ training_result.pairs_count }}</strong>
+            </div>
+            <div>
+              <span>Vocabulario</span>
+              <strong>{{ training_result.vocabulary_count }}</strong>
+            </div>
+            <div>
+              <span>Modelo</span>
+              <strong>TF-IDF QA</strong>
+            </div>
+            <div>
+              <span>Persistencia</span>
+              <strong>JSON local</strong>
+            </div>
+          </div>
+        </section>
+      {% endif %}
+    </div>
+
+    <aside class="panel-side">
+      <span>Estado actual</span>
+      <strong>{{ section.status }}</strong>
+      <p>
+        El entrenamiento crea un vocabulario y pesos IDF a partir de las
+        preguntas del JSON. Despues compara nuevas preguntas contra lo aprendido
+        y devuelve la respuesta del par mas parecido.
+      </p>
+    </aside>
+  </section>
+
+  <section class="comparison-grid">
+    <article class="comparison-card before">
+      <span>Antes del entrenamiento</span>
+      <h2>Respuesta sin modelo</h2>
+      {% if before_result %}
+        <p>{{ before_result.answer }}</p>
+        <dl class="model-facts">
+          <div>
+            <dt>Confianza</dt>
+            <dd>{{ before_result.confidence }}</dd>
+          </div>
+          <div>
+            <dt>Coincidencia</dt>
+            <dd>{{ before_result.matched_question }}</dd>
+          </div>
+        </dl>
+      {% else %}
+        <p class="muted-text">Pulsa `Probar antes` o `Entrenar y comparar` para ver la respuesta previa al entrenamiento.</p>
+      {% endif %}
+    </article>
+
+    <article class="comparison-card after">
+      <span>Despues del entrenamiento</span>
+      <h2>Respuesta aprendida</h2>
+      {% if after_result %}
+        <p>{{ after_result.answer }}</p>
+        <dl class="model-facts">
+          <div>
+            <dt>Confianza</dt>
+            <dd>{{ after_result.confidence }}</dd>
+          </div>
+          <div>
+            <dt>Pregunta parecida</dt>
+            <dd>{{ after_result.matched_question }}</dd>
+          </div>
+        </dl>
+      {% else %}
+        <p class="muted-text">Pulsa `Probar despues` o `Entrenar y comparar` para consultar el modelo ya entrenado.</p>
+      {% endif %}
+    </article>
+  </section>
+
+  <section class="info-grid">
+    <article class="info-card">
+      <h2>Modelo guardado</h2>
+      <dl class="model-facts">
+        <div>
+          <dt>Estado</dt>
+          <dd>{% if model_summary.trained %}Entrenado{% else %}Sin entrenar{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Pares</dt>
+          <dd>{{ model_summary.pairs_count }}</dd>
+        </div>
+        <div>
+          <dt>Vocabulario</dt>
+          <dd>{{ model_summary.vocabulary_count }}</dd>
+        </div>
+        <div>
+          <dt>Fecha</dt>
+          <dd>{{ model_summary.trained_at }}</dd>
+        </div>
+      </dl>
+    </article>
+
+    <article class="info-card wide">
+      <h2>Como se defiende tecnicamente</h2>
+      <div class="note-grid">
+        <div>
+          <span>Datos</span>
+          <p>El entrenamiento parte de parejas pregunta/respuesta en JSON, que son los ejemplos que el sistema aprende.</p>
+        </div>
+        <div>
+          <span>Entrenamiento</span>
+          <p>Se genera un vocabulario y pesos TF-IDF. Eso crea un modelo persistido que no existia antes.</p>
+        </div>
+        <div>
+          <span>Diferencial</span>
+          <p>Antes no hay respuesta especifica; despues se recupera la respuesta mas parecida segun similitud coseno.</p>
+        </div>
+        <div>
+          <span>Limite</span>
+          <p>No es fine-tuning de un LLM grande, sino un entrenamiento minimo local y demostrable para el examen.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+{% endblock %}

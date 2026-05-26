@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Plantaria AI Lab{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navegacion principal">
+        <a class="brand" href="{{ url_for('index') }}">
+          <span class="brand-mark">AI</span>
+          <span>
+            <strong>Plantaria AI Lab</strong>
+            <small>Examen IA local</small>
+          </span>
+        </a>
+
+        <nav class="nav-list">
+          <a class="nav-item {% if active_key == 'home' %}active{% endif %}" href="{{ url_for('index') }}">
+            <span>Panel</span>
+          </a>
+          {% for item in sections %}
+            <a class="nav-item {% if active_key == item.key %}active{% endif %}" href="{{ item.route }}">
+              <span>{{ item.title }}</span>
+            </a>
+          {% endfor %}
+        </nav>
+
+        <div class="runtime-box">
+          <span>Plantaria API</span>
+          <strong>{{ plantaria_api_base_url }}</strong>
+          <span>Ollama</span>
+          <strong>{{ ollama_base_url }}</strong>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>

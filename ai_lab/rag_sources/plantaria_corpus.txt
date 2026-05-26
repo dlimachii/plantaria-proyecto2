@@ -1,0 +1,23 @@
+Plantaria es una aplicacion local para registrar plantas geolocalizadas. El usuario puede crear reportes con foto, coordenadas, descripcion, estado de la planta y nombre provisional. El mapa muestra marcadores y permite buscar registros por nombre, estado de verificacion o proximidad geografica. Esta parte sirve para demostrar que una app movil puede conectarse con un backend propio y mostrar datos reales sobre un territorio.
+
+El backend de Plantaria esta construido con Laravel y expone una API REST. Los endpoints publicos principales son /api/records para listar registros, /api/records/{public_id} para ver el detalle de una planta y /api/profiles/{handle} para consultar perfiles publicos. La version local usa PostgreSQL con PostGIS, lo que permite calcular distancias y filtrar registros por radio alrededor de unas coordenadas.
+
+La moderacion es una parte importante del proyecto. Hay registros pendientes, verificados y rechazados. Un moderador o administrador puede revisar un registro, asignar nombre comun y cientifico verificado, resolver avisos y mantener la calidad del contenido que aparece en el mapa. Esto permite explicar un flujo empresarial real: usuarios crean contenido, el sistema lo almacena y administradores lo validan.
+
+El panel de administracion permite iniciar sesion como administrador o moderador, revisar el dashboard, consultar registros pendientes, gestionar usuarios y ver avisos. Tambien incluye analitica de actividad y un bloque de recursos del servidor con CPU, memoria, disco, energia estimada y CO2 estimado. En local todo se ejecuta sin VPS, sin dominio y sin SSH.
+
+Plantaria AI Lab es un laboratorio Flask para preparar ejercicios de inteligencia artificial. Incluye uso de modelos Ollama locales, entrenamiento minimo con JSON, conexion MCP con herramientas, un agente autonomo, RAG con ChromaDB, RAG con IA, RAG empaquetado y una visualizacion CSS3D. Cada pantalla corresponde a una pregunta concreta del examen.
+
+La pantalla de Ollama permite seleccionar un modelo local instalado y enviar un prompt. Muestra la respuesta generada, el tiempo de respuesta y una justificacion del modelo en terminos de potencia, rapidez, memoria y calidad de generacion. Esto permite defender por que se usa un modelo pequeno, equilibrado o mas potente segun el ordenador disponible.
+
+La pantalla de entrenamiento JSON usa parejas de pregunta y respuesta. Antes del entrenamiento el sistema devuelve una respuesta generica porque no conoce ejemplos. Despues de entrenar crea un vocabulario, calcula pesos TF-IDF y recupera la respuesta del ejemplo mas parecido. Esto permite demostrar un diferencial claro antes y despues.
+
+La pantalla MCP funciona como un MiniSaaS conectado a Plantaria. El usuario escribe una pregunta humana y el sistema la convierte en una peticion estructurada con herramienta, metodo, endpoint y parametros. Despues llama a la API local y transforma el JSON devuelto en una respuesta humana. Esta parte demuestra la conexion entre IA y aplicaciones.
+
+La pantalla de IA agentica recibe una mision, crea un plan y ejecuta pasos de forma autonoma. Por ejemplo, puede auditar si Plantaria esta lista para el examen consultando registros, registros pendientes, datos cercanos a Barcelona y el perfil demo. Al final genera un informe con evidencias, recomendaciones y estado final.
+
+El RAG divide documentos largos en chunks, calcula embeddings para cada fragmento, guarda esos vectores en ChromaDB y permite consultar por similitud. La primera fase devuelve chunks crudos para demostrar recuperacion semantica antes de redactar una respuesta final con un modelo de IA. La segunda fase usa esos chunks como contexto para producir una explicacion natural.
+
+ChromaDB actua como base de datos vectorial persistente. Cada chunk queda guardado con un identificador, metadatos de posicion y su embedding. Cuando el usuario escribe una pregunta, la pregunta tambien se transforma en embedding y se compara contra los vectores guardados. Los resultados se ordenan por distancia o similitud.
+
+La demo local se arranca con scripts. El backend se inicia con ./scripts/start_local.sh y deja la API en http://127.0.0.1:8000/api. El laboratorio de IA se inicia con ./scripts/start_ai_lab.sh y queda disponible en http://127.0.0.1:5000. Todo esta pensado para ejecutarse en el ordenador sin depender del servidor antiguo.

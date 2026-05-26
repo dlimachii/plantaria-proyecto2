@@ -1,0 +1,11 @@
+Plantaria es una aplicacion local para registrar plantas geolocalizadas. El usuario puede crear reportes con foto, coordenadas, nombre provisional, descripcion y estado de la planta. La app Android consume una API Laravel y muestra los registros en un mapa para que sea facil localizar ejemplares cercanos.
+
+El backend de Plantaria incluye una API REST con endpoints para listar registros, consultar el detalle de una planta y mostrar perfiles publicos. Tambien incluye autenticacion, usuarios demo, observaciones, moderacion y un panel de administracion. La base de datos local usa PostgreSQL con PostGIS para trabajar con coordenadas y busquedas por radio.
+
+La moderacion es importante porque los registros pueden estar pendientes, verificados o rechazados. Un moderador puede revisar la informacion enviada por los usuarios, asignar un nombre comun y cientifico verificado, resolver avisos y mantener la calidad de los datos que aparecen en el mapa.
+
+Plantaria AI Lab es un laboratorio Flask preparado para el examen de inteligencia artificial. Incluye una pantalla para usar modelos Ollama locales, otra para entrenar con parejas pregunta-respuesta en JSON, un MiniSaaS MCP, un agente autonomo, un RAG raw, un RAG con IA, un RAG empaquetado y una visualizacion CSS3D.
+
+El RAG empaquetado permite que cualquier usuario pegue un documento o suba un archivo de texto. El sistema divide el documento en chunks, calcula embeddings, guarda los vectores en ChromaDB y permite hacer preguntas sobre el contenido. La respuesta inicial son fragmentos relevantes ordenados por similitud.
+
+El objetivo de esta demo es demostrar que el usuario no necesita tocar codigo para entrenar una pequena base documental. Solo tiene que cargar un texto, pulsar el boton de entrenamiento y hacer preguntas. Por eso esta pantalla sirve para explicar de forma clara el concepto de RAG empaquetado en Flask.

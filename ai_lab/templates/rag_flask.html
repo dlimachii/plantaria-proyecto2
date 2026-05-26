@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}RAG empaquetado - Plantaria AI Lab{% endblock %}
+
+{% block content %}
+  <section class="page-header">
+    <p class="eyebrow">{{ section.exam_label }}</p>
+    <h1>{{ section.title }}</h1>
+    <p>{{ section.summary }}</p>
+  </section>
+
+  <section class="work-panel rag-flask-layout">
+    <div class="panel-main">
+      <form class="lab-form" method="post" enctype="multipart/form-data">
+        <div class="form-row">
+          <label for="collection_name">Coleccion</label>
+          <select id="collection_name" name="collection_name">
+            {% for item in custom_collections %}
+              <option value="{{ item }}" {% if item == collection_name %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="source_file">Subir documento .txt o .md</label>
+          <input id="source_file" name="source_file" type="file" accept=".txt,.md,text/plain,text/markdown">
+          <small>Archivo de prueba incluido: ai_lab/rag_sources/rag_flask_demo.txt</small>
+        </div>
+
+        <div class="form-row">
+          <label for="source_text">O pegar documento</label>
+          <textarea id="source_text" name="source_text" class="code-textarea" rows="10" placeholder="Pega aqui tu propio documento si no subes un archivo.">{{ source_text }}</textarea>
+        </div>
+
+        <div class="rag-controls">
+          <div class="form-row">
+            <label for="chunk_size">Tamano chunk</label>
+            <input id="chunk_size" name="chunk_size" type="number" min="40" max="400" value="{{ chunk_size }}">
+          </div>
+          <div class="form-row">
+            <label for="overlap">Solape</label>
+            <input id="overlap" name="overlap" type="number" min="0" max="120" value="{{ overlap }}">
+          </div>
+          <div class="form-row">
+            <label for="top_k">Resultados</label>
+            <input id="top_k" name="top_k" type="number" min="1" max="10" value="{{ top_k }}">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="query">Pregunta</label>
+          <input id="query" name="query" type="text" value="{{ query }}" placeholder="Escribe una pregunta sobre tu documento.">
+        </div>
+
+        <div class="button-row">
+          <button class="primary-button" type="submit" name="action" value="train_query">Entrenar mi RAG y consultar</button>
+          <button class="secondary-button" type="submit" name="action" value="train">Solo entrenar</button>
+          <button class="secondary-button" type="submit" name="action" value="query">Consultar mi RAG</button>
+        </div>
+      </form>
+
+      {% if rag_error %}
+        <section class="result-block error">
+          <div class="result-header">
+            <h2>Error</h2>
+          </div>
+          <p>{{ rag_error }}</p>
+        </section>
+      {% endif %}
+
+      {% if index_result %}
+        <section class="result-block success">
+          <div class="result-header">
+            <h2>RAG entrenado</h2>
+            <span>{{ index_result.collection }}</span>
+          </div>
+          <div class="metric-grid compact">
+            <div>
+              <span>Chunks</span>
+              <strong>{{ index_result.chunks_count }}</strong>
+            </div>
+            <div>
+              <span>Embedding</span>
+              <strong>384d local</strong>
+            </div>
+            <div>
+              <span>Solape</span>
+              <strong>{{ index_result.overlap }}</strong>
+            </div>
+            <div>
+              <span>Base</span>
+              <strong>ChromaDB</strong>
+            </div>
+          </div>
+        </section>
+      {% endif %}
+    </div>
+
+    <aside class="panel-side">
+      <span>RAG del usuario</span>
+      <strong>{% if collection_summary.available %}{{ collection_summary.count }} chunks{% else %}Sin entrenar{% endif %}</strong>
+      <p>
+        Esta pantalla empaqueta el RAG en Flask: cualquier usuario puede cargar
+        un texto, entrenar su coleccion y hacer preguntas sin tocar codigo.
+      </p>
+      {% if rag_history %}
+        <div class="history-list">
+          {% for item in rag_history[:4] %}
+            <article>
+              <span>{{ item.collection_name }}</span>
+              <strong>{{ item.chunks_count }} chunks</strong>
+              <p>{{ item.preview }}</p>
+            </article>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </aside>
+  </section>
+
+  {% if query_result %}
+    <section class="result-block">
+      <div class="result-header">
+        <h2>Resultados de tu RAG</h2>
+        <span>{{ query_result.collection_count }} chunks indexados</span>
+      </div>
+      <div class="chunk-list">
+        {% for chunk in query_result.chunks %}
+          <article class="chunk-card">
+            <div class="chunk-header">
+              <span>#{{ chunk.rank }}</span>
+              <strong>Similitud {{ chunk.similarity }} | distancia {{ chunk.distance }}</strong>
+            </div>
+            <p>{{ chunk.text }}</p>
+            <dl class="model-facts">
+              <div>
+                <dt>Fuente</dt>
+                <dd>{{ chunk.metadata.source }}</dd>
+              </div>
+              <div>
+                <dt>Palabras</dt>
+                <dd>{{ chunk.metadata.start_word }} - {{ chunk.metadata.end_word }}</dd>
+              </div>
+            </dl>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="info-grid">
+    <article class="info-card">
+      <h2>Para el usuario</h2>
+      <dl class="model-facts">
+        <div>
+          <dt>1</dt>
+          <dd>Sube o pega texto</dd>
+        </div>
+        <div>
+          <dt>2</dt>
+          <dd>Entrena el RAG</dd>
+        </div>
+        <div>
+          <dt>3</dt>
+          <dd>Haz una pregunta</dd>
+        </div>
+        <div>
+          <dt>4</dt>
+          <dd>Recibe chunks relevantes</dd>
+        </div>
+      </dl>
+    </article>
+
+    <article class="info-card wide">
+      <h2>Como se defiende tecnicamente</h2>
+      <div class="note-grid">
+        <div>
+          <span>Flask</span>
+          <p>La interfaz web empaqueta el entrenamiento para usuarios no tecnicos.</p>
+        </div>
+        <div>
+          <span>Upload</span>
+          <p>El usuario puede subir un .txt o pegar texto directamente.</p>
+        </div>
+        <div>
+          <span>ChromaDB</span>
+          <p>La coleccion propia queda persistida en la misma base vectorial local.</p>
+        </div>
+        <div>
+          <span>Consulta</span>
+          <p>La pregunta se transforma en embedding y devuelve chunks relacionados.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+{% endblock %}

@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}RAG + IA - Plantaria AI Lab{% endblock %}
+
+{% block content %}
+  <section class="page-header">
+    <p class="eyebrow">{{ section.exam_label }}</p>
+    <h1>{{ section.title }}</h1>
+    <p>{{ section.summary }}</p>
+  </section>
+
+  <section class="work-panel rag-ai-layout">
+    <div class="panel-main">
+      <form class="lab-form" method="post">
+        <div class="form-row">
+          <label for="query">Pregunta del usuario</label>
+          <input id="query" name="query" type="text" value="{{ query }}" placeholder="Escribe una pregunta para responder con RAG + IA.">
+        </div>
+
+        <div class="rag-controls">
+          <div class="form-row">
+            <label for="model">Modelo Ollama</label>
+            <select id="model" name="model">
+              {% if models %}
+                {% for model in models %}
+                  <option value="{{ model.name }}" {% if model.name == selected_model %}selected{% endif %}>
+                    {{ model.name }} · {{ model.parameter_size }}
+                  </option>
+                {% endfor %}
+              {% else %}
+                <option value="{{ selected_model }}">{{ selected_model }}</option>
+              {% endif %}
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="top_k">Chunks para contexto</label>
+            <input id="top_k" name="top_k" type="number" min="1" max="8" value="{{ top_k }}">
+          </div>
+          <div class="form-row checkbox-row">
+            <label>
+              <input name="prepare_index" type="checkbox" value="1" checked>
+              Reindexar corpus antes de responder
+            </label>
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button class="primary-button" type="submit">Recuperar chunks y responder con IA</button>
+        </div>
+      </form>
+
+      {% if rag_error %}
+        <section class="result-block error">
+          <div class="result-header">
+            <h2>Error RAG + IA</h2>
+          </div>
+          <p>{{ rag_error }}</p>
+        </section>
+      {% endif %}
+
+      {% if ai_result %}
+        <section class="result-block {% if ai_result.ok %}success{% else %}error{% endif %}">
+          <div class="result-header">
+            <h2>Respuesta humana generada</h2>
+            <span>{{ selected_model }}</span>
+          </div>
+          {% if ai_result.ok %}
+            <pre class="model-response">{{ ai_result.response }}</pre>
+            <div class="metric-grid compact">
+              <div>
+                <span>Tiempo</span>
+                <strong>{{ ai_result.elapsed_seconds }} s</strong>
+              </div>
+              <div>
+                <span>Tokens</span>
+                <strong>{{ ai_result.eval_count or "n/d" }}</strong>
+              </div>
+              <div>
+                <span>Chunks usados</span>
+                <strong>{{ ai_result.used_chunks|join(", ") }}</strong>
+              </div>
+              <div>
+                <span>Fuente</span>
+                <strong>ChromaDB</strong>
+              </div>
+            </div>
+          {% else %}
+            <p>{{ ai_result.error }}</p>
+          {% endif %}
+        </section>
+      {% endif %}
+    </div>
+
+    <aside class="panel-side">
+      <span>Flujo actual</span>
+      <strong>RAG raw + Ollama</strong>
+      <p>
+        Primero ChromaDB devuelve chunks crudos. Despues esos chunks se pasan a
+        un modelo de Ollama para redactar una respuesta normal para una persona.
+      </p>
+    </aside>
+  </section>
+
+  {% if query_result %}
+    <section class="comparison-grid">
+      <article class="comparison-card before">
+        <span>Entrada del modelo</span>
+        <h2>Chunks recuperados</h2>
+        <p>
+          ChromaDB ha seleccionado {{ query_result.chunks|length }} fragmentos de
+          {{ query_result.collection_count }} disponibles.
+        </p>
+        <ul class="fact-list">
+          {% for chunk in query_result.chunks %}
+            <li>#{{ chunk.rank }} · similitud {{ chunk.similarity }} · chunk {{ chunk.metadata.chunk_index }}</li>
+          {% endfor %}
+        </ul>
+      </article>
+
+      <article class="comparison-card after">
+        <span>Salida para usuario</span>
+        <h2>Respuesta redactada</h2>
+        {% if ai_result and ai_result.ok %}
+          <p>{{ ai_result.response }}</p>
+        {% else %}
+          <p class="muted-text">Ejecuta la demo para generar la respuesta final.</p>
+        {% endif %}
+      </article>
+    </section>
+
+    <section class="result-block">
+      <div class="result-header">
+        <h2>Chunks crudos usados como contexto</h2>
+        <span>sin redactar</span>
+      </div>
+      <div class="chunk-list">
+        {% for chunk in query_result.chunks %}
+          <article class="chunk-card">
+            <div class="chunk-header">
+              <span>#{{ chunk.rank }}</span>
+              <strong>Similitud {{ chunk.similarity }} | distancia {{ chunk.distance }}</strong>
+            </div>
+            <p>{{ chunk.text }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="info-grid">
+    <article class="info-card">
+      <h2>Modelo</h2>
+      <dl class="model-facts">
+        <div>
+          <dt>Nombre</dt>
+          <dd>{{ selected_model }}</dd>
+        </div>
+        <div>
+          <dt>Tamano</dt>
+          <dd>{{ selected_model_info.size or "No indicado" }}</dd>
+        </div>
+        <div>
+          <dt>Parametros</dt>
+          <dd>{{ selected_model_info.parameter_size or "No indicado" }}</dd>
+        </div>
+        <div>
+          <dt>Chunks indexados</dt>
+          <dd>{{ collection_summary.count }}</dd>
+        </div>
+      </dl>
+    </article>
+
+    <article class="info-card wide">
+      <h2>Como se defiende tecnicamente</h2>
+      <div class="note-grid">
+        <div>
+          <span>Recuperacion</span>
+          <p>La pregunta busca primero los chunks mas parecidos en ChromaDB.</p>
+        </div>
+        <div>
+          <span>Contexto</span>
+          <p>Los chunks se insertan en el prompt como informacion verificable.</p>
+        </div>
+        <div>
+          <span>Generacion</span>
+          <p>Ollama convierte fragmentos crudos en una respuesta legible.</p>
+        </div>
+        <div>
+          <span>Control</span>
+          <p>El prompt obliga a responder solo con el contexto recuperado.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+{% endblock %}

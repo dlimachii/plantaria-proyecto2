@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} - Plantaria AI Lab{% endblock %}
+
+{% block content %}
+  <section class="page-header">
+    <p class="eyebrow">{{ section.exam_label }}</p>
+    <h1>{{ section.title }}</h1>
+    <p>{{ section.summary }}</p>
+  </section>
+
+  <section class="work-panel">
+    <div class="panel-main">
+      <h2>Objetivo de esta demo</h2>
+      <ul class="goal-list">
+        {% for goal in section.goals %}
+          <li>{{ goal }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <aside class="panel-side">
+      <span>Estado actual</span>
+      <strong>{{ section.status }}</strong>
+      <p>
+        Esta pantalla queda reservada para la implementacion del bloque. El
+        siguiente paso es anadir aqui los formularios, llamadas y resultados
+        reales de la demo correspondiente.
+      </p>
+    </aside>
+  </section>
+{% endblock %}

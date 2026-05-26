@@ -1,0 +1,82 @@
+# Local agent/runtime files
+.codex
+.agents
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.fleet/
+*.iml
+.classpath
+.project
+.settings/
+*.swp
+*.swo
+~$*.docx
+~$*.xlsx
+~$*.pptx
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Root-level temporary installers
+composer-setup.php
+.plantaria-validate-server.log
+.plantaria-exam-backend.log
+
+# Python analytics
+analytics/.venv/
+analytics/venv/
+analytics/__pycache__/
+analytics/.pytest_cache/
+analytics/output/
+__pycache__/
+*.py[cod]
+
+# Plantaria AI Lab generated/local files
+ai_lab/.venv/
+ai_lab/venv/
+ai_lab/__pycache__/
+ai_lab/.pytest_cache/
+ai_lab/chroma_db/*
+!ai_lab/chroma_db/.gitkeep
+ai_lab/uploads/*
+!ai_lab/uploads/.gitkeep
+ai_lab/data/*.json
+ai_lab/data/*.txt
+!ai_lab/data/.gitkeep
+
+# Laravel backend generated/local files
+backend/vendor/
+backend/node_modules/
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/.phpunit.cache/
+backend/.phpunit.result.cache
+backend/bootstrap/cache/*.php
+!backend/bootstrap/cache/.gitignore
+backend/storage/logs/*.log
+backend/storage/app/public/*
+!backend/storage/app/public/.gitignore
+backend/public/build/
+backend/public/hot
+backend/public/storage
+backend/database/*.sqlite*
+
+# Android/Gradle generated files
+android/.gradle/
+android/.gradle-home/
+android/.gradle-*-bootstrap/
+android/.kotlin/
+android/local.properties
+android/captures/
+android/build/
+android/app/build/
+
+# Local defense/delivery copies not published in this repository
+TFG/

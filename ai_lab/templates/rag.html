@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}RAG raw - Plantaria AI Lab{% endblock %}
+
+{% block content %}
+  <section class="page-header">
+    <p class="eyebrow">{{ section.exam_label }}</p>
+    <h1>{{ section.title }}</h1>
+    <p>{{ section.summary }}</p>
+  </section>
+
+  <section class="work-panel rag-layout">
+    <div class="panel-main">
+      <form class="lab-form" method="post">
+        <div class="form-row">
+          <label for="source_text">Documento largo para indexar</label>
+          <textarea id="source_text" name="source_text" class="code-textarea" rows="12">{{ source_text }}</textarea>
+        </div>
+
+        <div class="rag-controls">
+          <div class="form-row">
+            <label for="chunk_size">Tamano chunk</label>
+            <input id="chunk_size" name="chunk_size" type="number" min="40" max="400" value="{{ chunk_size }}">
+          </div>
+          <div class="form-row">
+            <label for="overlap">Solape</label>
+            <input id="overlap" name="overlap" type="number" min="0" max="120" value="{{ overlap }}">
+          </div>
+          <div class="form-row">
+            <label for="top_k">Resultados</label>
+            <input id="top_k" name="top_k" type="number" min="1" max="10" value="{{ top_k }}">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="query">Pregunta semantica</label>
+          <input id="query" name="query" type="text" value="{{ query }}" placeholder="Escribe una pregunta sobre el corpus indexado.">
+        </div>
+
+        <div class="button-row">
+          <button class="primary-button" type="submit" name="action" value="index_query">Indexar y consultar</button>
+          <button class="secondary-button" type="submit" name="action" value="index">Solo indexar</button>
+          <button class="secondary-button" type="submit" name="action" value="query">Solo consultar</button>
+        </div>
+      </form>
+
+      {% if rag_error %}
+        <section class="result-block error">
+          <div class="result-header">
+            <h2>Error RAG</h2>
+          </div>
+          <p>{{ rag_error }}</p>
+        </section>
+      {% endif %}
+
+      {% if index_result %}
+        <section class="result-block success">
+          <div class="result-header">
+            <h2>Corpus indexado</h2>
+            <span>{{ index_result.collection }}</span>
+          </div>
+          <div class="metric-grid compact">
+            <div>
+              <span>Chunks</span>
+              <strong>{{ index_result.chunks_count }}</strong>
+            </div>
+            <div>
+              <span>Embedding</span>
+              <strong>384d local</strong>
+            </div>
+            <div>
+              <span>Chunk size</span>
+              <strong>{{ index_result.chunk_size }}</strong>
+            </div>
+            <div>
+              <span>Base</span>
+              <strong>ChromaDB</strong>
+            </div>
+          </div>
+        </section>
+      {% endif %}
+    </div>
+
+    <aside class="panel-side">
+      <span>ChromaDB</span>
+      <strong>{% if collection_summary.available %}{{ collection_summary.count }} chunks{% else %}Sin indexar{% endif %}</strong>
+      <p>
+        Esta pantalla demuestra el RAG raw: partir texto en chunks, convertirlos
+        en embeddings, guardarlos en una base vectorial y devolver los fragmentos
+        mas parecidos a la pregunta.
+      </p>
+    </aside>
+  </section>
+
+  {% if query_result %}
+    <section class="result-block">
+      <div class="result-header">
+        <h2>Chunks crudos recuperados</h2>
+        <span>{{ query_result.embedding_model }}</span>
+      </div>
+      <div class="chunk-list">
+        {% for chunk in query_result.chunks %}
+          <article class="chunk-card">
+            <div class="chunk-header">
+              <span>#{{ chunk.rank }}</span>
+              <strong>Similitud {{ chunk.similarity }} | distancia {{ chunk.distance }}</strong>
+            </div>
+            <p>{{ chunk.text }}</p>
+            <dl class="model-facts">
+              <div>
+                <dt>Chunk</dt>
+                <dd>{{ chunk.metadata.chunk_index }}</dd>
+              </div>
+              <div>
+                <dt>Palabras</dt>
+                <dd>{{ chunk.metadata.start_word }} - {{ chunk.metadata.end_word }}</dd>
+              </div>
+              <div>
+                <dt>Fuente</dt>
+                <dd>{{ chunk.metadata.source }}</dd>
+              </div>
+            </dl>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="info-grid">
+    <article class="info-card">
+      <h2>Pipeline RAG</h2>
+      <dl class="model-facts">
+        <div>
+          <dt>1</dt>
+          <dd>Documento largo</dd>
+        </div>
+        <div>
+          <dt>2</dt>
+          <dd>Chunks con solape</dd>
+        </div>
+        <div>
+          <dt>3</dt>
+          <dd>Embeddings locales</dd>
+        </div>
+        <div>
+          <dt>4</dt>
+          <dd>Query en ChromaDB</dd>
+        </div>
+      </dl>
+    </article>
+
+    <article class="info-card wide">
+      <h2>Como se defiende tecnicamente</h2>
+      <div class="note-grid">
+        <div>
+          <span>Chunks</span>
+          <p>El texto se divide en ventanas con solape para no perder contexto entre fragmentos.</p>
+        </div>
+        <div>
+          <span>Embeddings</span>
+          <p>Cada chunk se convierte en un vector numerico local de 384 dimensiones.</p>
+        </div>
+        <div>
+          <span>ChromaDB</span>
+          <p>La base vectorial persiste documentos, metadatos y vectores en disco.</p>
+        </div>
+        <div>
+          <span>Raw</span>
+          <p>La salida son fragmentos crudos; el siguiente punto los pasara a una IA.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+{% endblock %}

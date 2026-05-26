@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}MCP / MiniSaaS - Plantaria AI Lab{% endblock %}
+
+{% block content %}
+  <section class="page-header">
+    <p class="eyebrow">{{ section.exam_label }}</p>
+    <h1>{{ section.title }}</h1>
+    <p>{{ section.summary }}</p>
+  </section>
+
+  <section class="work-panel mcp-layout">
+    <div class="panel-main">
+      <form class="lab-form" method="post">
+        <div class="form-row">
+          <label for="question">Pregunta humana</label>
+          <input id="question" name="question" type="text" value="{{ question }}" placeholder="Escribe una peticion humana para convertirla en herramienta.">
+        </div>
+
+        <div class="button-row">
+          <button class="primary-button" type="submit">Convertir y consultar Plantaria</button>
+        </div>
+      </form>
+
+      {% if mcp_error %}
+        <section class="result-block error">
+          <div class="result-header">
+            <h2>Falta la pregunta</h2>
+          </div>
+          <p>{{ mcp_error }}</p>
+        </section>
+      {% endif %}
+
+      {% if interpretation %}
+        <section class="result-block {% if tool_response.ok %}success{% else %}error{% endif %}">
+          <div class="result-header">
+            <h2>Respuesta interpretada</h2>
+            <span>Confianza {{ interpretation.confidence }}</span>
+          </div>
+          <p>{{ interpretation.answer }}</p>
+          {% if interpretation.facts %}
+            <ul class="fact-list">
+              {% for fact in interpretation.facts %}
+                <li>{{ fact }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </section>
+      {% endif %}
+    </div>
+
+    <aside class="panel-side">
+      <span>Herramientas disponibles</span>
+      <strong>{{ tools|length }} endpoints MCP</strong>
+      <div class="tool-list">
+        {% for tool in tools %}
+          <article>
+            <span>{{ tool.method }} {{ tool.path }}</span>
+            <strong>{{ tool.name }}</strong>
+            <p>{{ tool.description }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    </aside>
+  </section>
+
+  {% if tool_request %}
+    <section class="pipeline-grid">
+      <article class="pipeline-card">
+        <span>Paso 1</span>
+        <h2>Entrada humana</h2>
+        <p>{{ question }}</p>
+      </article>
+
+      <article class="pipeline-card">
+        <span>Paso 2</span>
+        <h2>Peticion estructurada</h2>
+        <pre class="json-preview">{{ tool_request_json }}</pre>
+      </article>
+
+      <article class="pipeline-card">
+        <span>Paso 3</span>
+        <h2>Respuesta del SaaS</h2>
+        <dl class="model-facts">
+          <div>
+            <dt>URL</dt>
+            <dd>{{ tool_response.url }}</dd>
+          </div>
+          <div>
+            <dt>Estado HTTP</dt>
+            <dd>{{ tool_response.status_code or "Sin respuesta" }}</dd>
+          </div>
+          <div>
+            <dt>Tiempo</dt>
+            <dd>{{ tool_response.elapsed_seconds }} s</dd>
+          </div>
+        </dl>
+      </article>
+    </section>
+
+    <section class="result-block">
+      <div class="result-header">
+        <h2>JSON crudo devuelto por la herramienta</h2>
+        <span>{{ tool_request.tool }}</span>
+      </div>
+      <pre class="json-preview tall">{{ tool_response_json }}</pre>
+    </section>
+  {% endif %}
+
+  <section class="info-grid">
+    <article class="info-card">
+      <h2>Contrato MCP</h2>
+      <dl class="model-facts">
+        <div>
+          <dt>Entrada</dt>
+          <dd>Lenguaje natural</dd>
+        </div>
+        <div>
+          <dt>Intermedio</dt>
+          <dd>Tool call JSON</dd>
+        </div>
+        <div>
+          <dt>Aplicacion</dt>
+          <dd>Plantaria API local</dd>
+        </div>
+        <div>
+          <dt>Salida</dt>
+          <dd>Resumen humano</dd>
+        </div>
+      </dl>
+    </article>
+
+    <article class="info-card wide">
+      <h2>Como se defiende tecnicamente</h2>
+      <div class="note-grid">
+        <div>
+          <span>Planner</span>
+          <p>El asistente clasifica la intencion y elige una herramienta registrada.</p>
+        </div>
+        <div>
+          <span>Peticion</span>
+          <p>La pregunta se transforma en metodo, endpoint y parametros concretos.</p>
+        </div>
+        <div>
+          <span>SaaS</span>
+          <p>Plantaria responde con JSON desde su API REST local.</p>
+        </div>
+        <div>
+          <span>Interpretacion</span>
+          <p>La capa IA convierte la respuesta cruda en una respuesta explicable.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+{% endblock %}

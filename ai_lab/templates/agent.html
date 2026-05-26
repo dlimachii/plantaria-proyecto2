@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}IA agentica - Plantaria AI Lab{% endblock %}
+
+{% block content %}
+  <section class="page-header">
+    <p class="eyebrow">{{ section.exam_label }}</p>
+    <h1>{{ section.title }}</h1>
+    <p>{{ section.summary }}</p>
+  </section>
+
+  <section class="work-panel agent-layout">
+    <div class="panel-main">
+      <form class="lab-form" method="post">
+        <div class="form-row">
+          <label for="mission">Mision del agente</label>
+          <textarea id="mission" name="mission" rows="5" placeholder="Describe la mision que debe resolver el agente de forma autonoma.">{{ mission }}</textarea>
+        </div>
+
+        <div class="button-row">
+          <button class="primary-button" type="submit">Ejecutar agente autonomo</button>
+        </div>
+      </form>
+
+      {% if agent_error %}
+        <section class="result-block error">
+          <div class="result-header">
+            <h2>Falta la mision</h2>
+          </div>
+          <p>{{ agent_error }}</p>
+        </section>
+      {% endif %}
+
+      {% if agent_run %}
+        <section class="result-block success">
+          <div class="result-header">
+            <h2>Informe final</h2>
+            <span>{{ agent_run.report.status }}</span>
+          </div>
+          <p>{{ agent_run.report.summary }}</p>
+          <div class="metric-grid compact">
+            <div>
+              <span>Pasos</span>
+              <strong>{{ agent_run.log|length }}</strong>
+            </div>
+            <div>
+              <span>Duracion</span>
+              <strong>{{ agent_run.duration_seconds }} s</strong>
+            </div>
+            <div>
+              <span>Confianza</span>
+              <strong>{{ agent_run.report.confidence }}</strong>
+            </div>
+            <div>
+              <span>Modo</span>
+              <strong>No conversacional</strong>
+            </div>
+          </div>
+        </section>
+      {% endif %}
+    </div>
+
+    <aside class="panel-side">
+      <span>Estado actual</span>
+      <strong>{{ section.status }}</strong>
+      <p>
+        El agente crea un plan, ejecuta llamadas contra Plantaria local y
+        redacta un resultado sin mantener una conversacion paso a paso.
+      </p>
+    </aside>
+  </section>
+
+  {% if agent_run %}
+    <section class="info-grid">
+      <article class="info-card">
+        <h2>Evidencias</h2>
+        <ul class="fact-list">
+          {% for finding in agent_run.report.findings %}
+            <li>{{ finding }}</li>
+          {% endfor %}
+        </ul>
+      </article>
+
+      <article class="info-card wide">
+        <h2>Recomendaciones autonomas</h2>
+        <ul class="fact-list">
+          {% for recommendation in agent_run.report.recommendations %}
+            <li>{{ recommendation }}</li>
+          {% endfor %}
+        </ul>
+      </article>
+    </section>
+
+    <section class="result-block">
+      <div class="result-header">
+        <h2>Log de acciones</h2>
+        <span>{{ agent_run.started_at }}</span>
+      </div>
+      <div class="agent-log">
+        {% for item in agent_run.log %}
+          <article>
+            <span>Paso {{ item.index }}</span>
+            <h3>{{ item.step.title }}</h3>
+            <p>{{ item.step.objective }}</p>
+            <dl class="model-facts">
+              <div>
+                <dt>Endpoint</dt>
+                <dd>{{ item.step.method }} {{ item.step.path }}</dd>
+              </div>
+              <div>
+                <dt>HTTP</dt>
+                <dd>{{ item.status_code or "Sin respuesta" }}</dd>
+              </div>
+              <div>
+                <dt>Resultado</dt>
+                <dd>{{ item.observation }}</dd>
+              </div>
+            </dl>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="result-block">
+      <div class="result-header">
+        <h2>Salida JSON del agente</h2>
+        <span>auditable</span>
+      </div>
+      <pre class="json-preview tall">{{ agent_run_json }}</pre>
+    </section>
+  {% endif %}
+
+  <section class="info-grid">
+    <article class="info-card">
+      <h2>Autonomia</h2>
+      <dl class="model-facts">
+        <div>
+          <dt>Entrada</dt>
+          <dd>Mision</dd>
+        </div>
+        <div>
+          <dt>Decision</dt>
+          <dd>Plan de pasos</dd>
+        </div>
+        <div>
+          <dt>Accion</dt>
+          <dd>Llamadas API</dd>
+        </div>
+        <div>
+          <dt>Salida</dt>
+          <dd>Informe</dd>
+        </div>
+      </dl>
+    </article>
+
+    <article class="info-card wide">
+      <h2>Como se defiende tecnicamente</h2>
+      <div class="note-grid">
+        <div>
+          <span>No chat</span>
+          <p>No responde turno a turno: recibe una mision y trabaja hasta terminar.</p>
+        </div>
+        <div>
+          <span>Plan</span>
+          <p>Elige acciones segun la mision y las ordena antes de ejecutarlas.</p>
+        </div>
+        <div>
+          <span>Herramientas</span>
+          <p>Usa endpoints de Plantaria como herramientas externas.</p>
+        </div>
+        <div>
+          <span>Memoria de trabajo</span>
+          <p>Guarda resultados intermedios y los usa para decidir el informe final.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+{% endblock %}

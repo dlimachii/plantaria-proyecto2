@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}CSS3D - Plantaria AI Lab{% endblock %}
+
+{% block content %}
+  <section class="page-header">
+    <p class="eyebrow">{{ section.exam_label }}</p>
+    <h1>{{ section.title }}</h1>
+    <p>{{ section.summary }}</p>
+  </section>
+
+  <section class="work-panel css3d-layout">
+    <div class="panel-main">
+      <form class="lab-form" method="post">
+        <div class="form-row">
+          <label for="query">Pregunta para visualizar chunks</label>
+          <input id="query" name="query" type="text" value="{{ query }}" placeholder="Escribe una pregunta para visualizar chunks en 3D.">
+        </div>
+        <div class="button-row">
+          <button class="primary-button" type="submit">Actualizar escena 3D</button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="panel-side">
+      <span>Estado actual</span>
+      <strong>{{ section.status }}</strong>
+      <p>
+        Cada tarjeta representa un chunk recuperado desde ChromaDB. Las tarjetas
+        con mayor similitud quedan mas elevadas y visibles dentro del anillo 3D.
+      </p>
+    </aside>
+  </section>
+
+  {% if scene_error %}
+    <section class="result-block error">
+      <div class="result-header">
+        <h2>Error CSS3D</h2>
+      </div>
+      <p>{{ scene_error }}</p>
+    </section>
+  {% endif %}
+
+  {% if scene %}
+    <section class="css3d-stage" aria-label="Visualizacion 3D de chunks RAG">
+      <div class="css3d-floor"></div>
+      <div class="css3d-axis">
+        <span>RAG</span>
+        <strong>{{ scene.cards|length }}</strong>
+        <small>chunks</small>
+      </div>
+      <div class="css3d-ring">
+        {% for card in scene.cards %}
+          <article
+            class="css3d-card"
+            style="--angle: {{ card.angle }}deg; --depth: {{ card.depth }}px; --height: {{ card.height }}px;"
+          >
+            <div class="css3d-card-bar"></div>
+            <span>#{{ card.rank }} - similitud {{ card.similarity }}</span>
+            <h2>{{ card.title }}</h2>
+            <p>{{ card.text }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="info-grid">
+      <article class="info-card">
+        <h2>Escena</h2>
+        <dl class="model-facts">
+          <div>
+            <dt>Pregunta</dt>
+            <dd>{{ scene.query }}</dd>
+          </div>
+          <div>
+            <dt>Chunks</dt>
+            <dd>{{ scene.cards|length }} de {{ scene.collection_count }}</dd>
+          </div>
+          <div>
+            <dt>Embedding</dt>
+            <dd>{{ scene.embedding_model }}</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="info-card wide">
+        <h2>Como se defiende tecnicamente</h2>
+        <div class="note-grid">
+          <div>
+            <span>CSS3D</span>
+            <p>La profundidad se crea con perspective, rotateY y translateZ.</p>
+          </div>
+          <div>
+            <span>RAG</span>
+            <p>Las tarjetas vienen de una query real contra ChromaDB.</p>
+          </div>
+          <div>
+            <span>Similitud</span>
+            <p>La altura visual cambia segun la similitud del chunk.</p>
+          </div>
+          <div>
+            <span>IA</span>
+            <p>La escena explica de forma visual que fragmentos alimentan al RAG.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+  {% endif %}
+{% endblock %}

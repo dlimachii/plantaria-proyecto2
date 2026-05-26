@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Plantaria AI Lab - Panel{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Laboratorio local para el examen</p>
+      <h1>Ocho demos IA conectadas con Plantaria</h1>
+      <p class="hero-copy">
+        Este panel agrupa Ollama, entrenamiento JSON, MCP, agente autonomo, RAG,
+        RAG con IA, RAG empaquetado en Flask y una vista CSS3D. La base ya esta
+        preparada para ir implementando cada ejercicio sin romper la app principal.
+      </p>
+    </div>
+    <div class="hero-status">
+      <span>Estado</span>
+      <strong>Fase 1 activa</strong>
+      <small>Base Flask navegable</small>
+    </div>
+  </section>
+
+  <section class="dashboard-grid">
+    {% for item in sections %}
+      <a class="section-card" href="{{ item.route }}">
+        <span class="section-label">{{ item.exam_label }}</span>
+        <h2>{{ item.title }}</h2>
+        <p>{{ item.summary }}</p>
+        <span class="section-status">{{ item.status }}</span>
+      </a>
+    {% endfor %}
+  </section>
+{% endblock %}

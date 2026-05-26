@@ -1,0 +1,276 @@
+# Plantaria
+
+Plantaria es el codigo final del TFG: una app Android para registrar plantas geolocalizadas con foto, mapa, observaciones y actividad de usuario. El proyecto incluye un backend Laravel con API REST, panel web de administracion, moderacion, analitica y estimacion de recursos/CO2 del servidor.
+
+Esta copia `Proyecto2` esta preparada para ejecutarse en local, sin SSH, VPS ni dominio propio. La variante Android `prod` apunta por defecto al backend local visto desde un emulador Android:
+
+```text
+http://10.0.2.2:8000/api/
+```
+
+El backend local se sirve en:
+
+```text
+API:        http://127.0.0.1:8000/api/
+Admin web:  http://127.0.0.1:8000/admin
+```
+
+## Estructura
+
+```text
+android/        Cliente Android Kotlin + Jetpack Compose + MapLibre
+backend/        API Laravel, Sanctum, panel admin, moderacion, analitica y tests
+analytics/      Scripts Python/pandas usados por el panel de analitica
+ai_lab/         Laboratorio Flask local para las demos IA del examen
+BBDD/           Exportacion SQL demo de la base de datos para revision en GitHub
+docs/           Referencia tecnica y API
+scripts/        Instalacion, validacion y apoyo para probar el APK
+TFG/            Material auxiliar de defensa subido aparte del codigo
+compose.yaml    PostgreSQL/PostGIS local para desarrollo o pruebas
+```
+
+Esta copia local incluye `backend/vendor`, `analytics/.venv`, `backend/.env`, `android/local.properties` y fotos demo para poder trabajar sin depender del VPS. Durante la validacion se genero tambien el APK debug local en `android/app/build/outputs/apk/prod/debug/`.
+
+## Funcionalidades
+
+- Registro e inicio de sesion en Android contra API Laravel con tokens Sanctum.
+- Mapa MapLibre con registros de plantas, marcadores, GPS, busqueda y ficha de detalle.
+- Creacion de reportes con foto, coordenadas, descripcion y nombre provisional.
+- Observaciones temporales sobre registros existentes.
+- Perfil y actividad de usuario.
+- Panel admin web para dashboard, moderacion, usuarios, flags y asistente interno.
+- Bloque de recursos del servidor en `/admin`: CPU, memoria, disco, energia estimada y CO2 estimado.
+- Analitica auxiliar con Python/pandas.
+- Laboratorio IA local para preparar Ollama, entrenamiento JSON, MCP, agente, RAG, RAG + IA, RAG empaquetado y CSS3D. Ya incluye demos funcionales de Ollama, entrenamiento JSON, MiniSaaS MCP, IA agentica, RAG raw con ChromaDB, RAG + IA con Ollama, RAG empaquetado en Flask y visualizacion CSS3D.
+
+## Requisitos
+
+- PHP 8.3 o superior.
+- Composer.
+- Node.js y npm.
+- PostgreSQL con PostGIS, o Docker para levantarlo con `compose.yaml` en el puerto local `5433`.
+- Python 3 con `venv`.
+- JDK 17.
+- Android SDK instalado para compilar APKs.
+- Android Debug Bridge (`adb`) si se quiere instalar en movil fisico.
+
+## Instalacion rapida
+
+Desde la raiz de `Proyecto2`, el arranque local directo es:
+
+```bash
+./scripts/start_local.sh
+```
+
+Ese script levanta PostGIS, prepara Laravel, ejecuta migraciones y seeders, crea `public/storage` y deja el backend en `http://127.0.0.1:8000`.
+
+Para reinstalar dependencias desde cero:
+
+```bash
+chmod +x scripts/install_project.sh
+./scripts/install_project.sh
+```
+
+Para preparar el examen con un solo comando:
+
+```bash
+./scripts/start_exam_stack.sh
+```
+
+Ese script arranca Plantaria en `http://127.0.0.1:8000`, espera a que la API responda y despues abre Plantaria AI Lab en `http://127.0.0.1:5000`.
+
+El script instala dependencias de backend, Android y analitica:
+
+- `composer install` en `backend/`.
+- `npm ci` en `backend/`.
+- crea `backend/.env` desde `backend/.env.example` si no existe.
+- genera `APP_KEY` si falta.
+- prepara `php artisan storage:link`.
+- resuelve Gradle con `android/gradlew --version`.
+- crea `analytics/.venv` e instala `analytics/requirements.txt`.
+
+Opciones utiles:
+
+```bash
+./scripts/install_project.sh --build-android
+./scripts/install_project.sh --migrate
+./scripts/install_project.sh --skip-android
+./scripts/install_project.sh --skip-backend
+./scripts/install_project.sh --skip-analytics
+```
+
+`--migrate` requiere PostgreSQL funcionando. En esta copia local `backend/.env` y `backend/.env.example` ya incluyen credenciales demo:
+
+```text
+PLANTARIA_ADMIN_PASSWORD=PlantariaAdmin1
+PLANTARIA_DEMO_PASSWORD=PlantariaDemo1
+PLANTARIA_USER_PASSWORD=PlantariaUser1
+PLANTARIA_MOD_PASSWORD=PlantariaMod1
+```
+
+Si esta copia deja de ser solo local, cambia esas contrasenas antes de compartirla.
+
+## Backend
+
+Arranque local recomendado:
+
+```bash
+docker compose up -d postgis
+cd backend
+composer install
+npm ci
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve --host=0.0.0.0 --port=8000
+```
+
+URLs locales:
+
+```text
+API:        http://127.0.0.1:8000/api/
+Admin web:  http://127.0.0.1:8000/admin
+```
+
+Tests:
+
+```bash
+cd backend
+php artisan test
+```
+
+Analitica pandas:
+
+```bash
+cd backend
+php artisan plantaria:analytics:build
+```
+
+## Android
+
+La variante principal es `prod`. Usa el nombre `Plantaria`, habilita el selector de vista de mapa y apunta a `http://10.0.2.2:8000/api/` para emulador Android.
+
+Compilar APK `prod` debug:
+
+```bash
+cd android
+./gradlew :app:assembleProdDebug
+```
+
+Salida:
+
+```text
+android/app/build/outputs/apk/prod/debug/app-prod-debug.apk
+```
+
+Instalacion por script Bash:
+
+```bash
+scripts/install_debug_apk.sh
+```
+
+En Windows/PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/install_debug_apk.ps1
+```
+
+## Plantaria AI Lab
+
+Arranque local del laboratorio del examen:
+
+```bash
+./scripts/start_ai_lab.sh
+```
+
+URL:
+
+```text
+http://127.0.0.1:5000
+```
+
+La app ya incluye:
+
+- `Ollama + modelos` en `/ollama`, con selector de modelo local, prompt, respuesta, metricas y justificacion tecnica.
+- `Entrenamiento IA con JSON` en `/training`, con pares pregunta/respuesta, entrenamiento TF-IDF y comparativa antes/despues.
+- `MCP / MiniSaaS` en `/mcp`, con pregunta humana, peticion estructurada, llamada a API e interpretacion.
+- `IA agentica` en `/agent`, con mision, plan autonomo, llamadas a Plantaria e informe final.
+- `RAG raw` en `/rag`, con chunks, embeddings locales, ChromaDB y resultados crudos.
+- `RAG + IA` en `/rag-ai`, con recuperacion vectorial y respuesta final generada por Ollama.
+- `RAG empaquetado` en `/rag-flask`, con interfaz para que un usuario entrene su propio RAG.
+- `CSS3D` en `/css3d`, con tarjetas 3D generadas desde chunks recuperados por ChromaDB.
+
+Documento de entrega del examen:
+
+```text
+ENTREGA_EXAMEN_IA.md
+```
+
+Ese archivo contiene los textos de 4 a 6 parrafos por pregunta y el guion de video de 1 a 3 minutos para cada apartado.
+
+## Configuracion
+
+El backend usa `backend/.env.example` como plantilla local:
+
+```text
+APP_URL=http://127.0.0.1:8000
+DB_PORT=5433
+CORS_ALLOWED_ORIGINS=http://localhost,http://127.0.0.1,http://127.0.0.1:8000,http://localhost:8000,http://localhost:3000,http://10.0.2.2:8000
+```
+
+El archivo `.env` sigue siendo local. Si algun dia se despliega fuera del ordenador, hay que cambiar `APP_URL`, credenciales de base de datos, claves y passwords de demo/admin.
+
+## Base de datos
+
+La base de datos real del proyecto es PostgreSQL/PostGIS. En local se levanta con
+`compose.yaml` y Docker guarda los datos en un volumen persistente, no en un unico
+archivo dentro del repositorio.
+
+Para que pueda revisarse directamente desde GitHub, el repositorio incluye una
+exportacion SQL demo en:
+
+```text
+BBDD/plantaria_demo.sql
+```
+
+Ese SQL contiene los datos demo por defecto del seeder: usuarios demo, registros de
+plantas y observaciones iniciales. El esquema real completo esta en
+`backend/database/migrations/`.
+
+## Documentacion
+
+- `BBDD/README.md`: explicacion rapida de donde esta la BBDD y que contiene el SQL demo.
+- `docs/REFERENCIA_TECNICA.md`: arquitectura y puntos tecnicos principales.
+- `docs/API.md`: endpoints principales y ejemplos de payload.
+- `ENTREGA_EXAMEN_IA.md`: textos y guiones de video del examen IA.
+- `GUIA_USO_PLANTARIA_AI_LAB.md`: pruebas completas, preguntas recomendadas y resultados esperados.
+- `scripts/start_local.sh`: arranque local recomendado para Proyecto2.
+- `ai_lab/README.md`: arranque y estructura del laboratorio IA.
+- `android/README.md`: detalles del cliente Android.
+- `backend/README.md`: detalles del backend.
+
+## Validacion
+
+Comandos principales:
+
+```bash
+./scripts/validate_project.sh
+cd backend && php artisan test
+cd android && ./gradlew :app:assembleProdDebug
+bash -n scripts/*.sh
+```
+
+Comprobaciones concretas de esta version:
+
+- `backend/app/Services/ServerFootprintSnapshot.php` alimenta el bloque de recursos y CO2 del dashboard.
+- `backend/resources/views/admin/dashboard.blade.php` muestra recursos del servidor y CO2 estimado.
+- `android/app/build.gradle.kts` configura `prod` con `http://10.0.2.2:8000/api/`.
+- `android/app/src/main/java/com/plantaria/app/ui/screens/MapScreen.kt` incluye el selector de vista de mapa.
+
+## Seguridad
+
+- No subir `backend/.env`, `android/local.properties`, `backend/vendor/`, `backend/node_modules/`, builds Android ni storage publico.
+- Las passwords de usuarios demo/admin se configuran en entorno.
+- El asistente SQL admin esta limitado a lectura.
+- CORS se configura por variable de entorno y en esta copia queda acotado a origenes locales.

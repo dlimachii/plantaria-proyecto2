@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Ollama + modelos - Plantaria AI Lab{% endblock %}
+
+{% block content %}
+  <section class="page-header">
+    <p class="eyebrow">{{ section.exam_label }}</p>
+    <h1>{{ section.title }}</h1>
+    <p>{{ section.summary }}</p>
+  </section>
+
+  <section class="work-panel ollama-layout">
+    <div class="panel-main">
+      <form class="lab-form" method="post">
+        <div class="form-row">
+          <label for="model">Modelo local</label>
+          <select id="model" name="model">
+            {% if models %}
+              {% for model in models %}
+                <option value="{{ model.name }}" {% if model.name == selected_model %}selected{% endif %}>
+                  {{ model.name }} · {{ model.parameter_size }} · {{ model.size }}
+                </option>
+              {% endfor %}
+            {% else %}
+              <option value="{{ selected_model }}">{{ selected_model }}</option>
+            {% endif %}
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="prompt">Prompt</label>
+          <textarea id="prompt" name="prompt" rows="7" placeholder="Escribe aqui el prompt que quieres enviar al modelo local.">{{ prompt }}</textarea>
+        </div>
+
+        <button class="primary-button" type="submit">Generar respuesta</button>
+      </form>
+
+      {% if generation %}
+        <section class="result-block {% if not generation.ok %}error{% endif %}">
+          <div class="result-header">
+            <h2>Respuesta del modelo</h2>
+            {% if generation.ok %}
+              <span>{{ generation.elapsed_seconds }} s</span>
+            {% endif %}
+          </div>
+
+          {% if generation.ok %}
+            <pre class="model-response">{{ generation.response }}</pre>
+            <div class="metric-grid">
+              <div>
+                <span>Tiempo medido</span>
+                <strong>{{ generation.elapsed_seconds }} s</strong>
+              </div>
+              <div>
+                <span>Duracion Ollama</span>
+                <strong>{{ generation.ollama_total_seconds or "No indicada" }}{% if generation.ollama_total_seconds %} s{% endif %}</strong>
+              </div>
+              <div>
+                <span>Tokens generados</span>
+                <strong>{{ generation.eval_count or "No indicado" }}</strong>
+              </div>
+              <div>
+                <span>Velocidad aprox.</span>
+                <strong>{{ generation.eval_rate or "No indicada" }}{% if generation.eval_rate %} tok/s{% endif %}</strong>
+              </div>
+            </div>
+          {% else %}
+            <p>{{ generation.error }}</p>
+          {% endif %}
+        </section>
+      {% endif %}
+    </div>
+
+    <aside class="panel-side">
+      <span>Estado actual</span>
+      <strong>{{ section.status }}</strong>
+      {% if models_error %}
+        <p>
+          No se pudo conectar con Ollama. Ejecuta `ollama serve` y vuelve a cargar
+          esta pantalla.
+        </p>
+      {% else %}
+        <p>
+          Ollama esta respondiendo en local. Esta demo no envia datos fuera del
+          ordenador y permite justificar el modelo por potencia, rapidez, memoria
+          y calidad de generacion.
+        </p>
+      {% endif %}
+    </aside>
+  </section>
+
+  <section class="info-grid">
+    <article class="info-card">
+      <h2>Modelo seleccionado</h2>
+      <dl class="model-facts">
+        <div>
+          <dt>Nombre</dt>
+          <dd>{{ selected_model_info.name }}</dd>
+        </div>
+        <div>
+          <dt>Parametros</dt>
+          <dd>{{ selected_model_info.parameter_size or "No indicado" }}</dd>
+        </div>
+        <div>
+          <dt>Cuantizacion</dt>
+          <dd>{{ selected_model_info.quantization or "No indicada" }}</dd>
+        </div>
+        <div>
+          <dt>Tamano</dt>
+          <dd>{{ selected_model_info.size or "No indicado" }}</dd>
+        </div>
+      </dl>
+    </article>
+
+    <article class="info-card wide">
+      <h2>Justificacion tecnica</h2>
+      <div class="note-grid">
+        <div>
+          <span>Potencia</span>
+          <p>{{ model_notes.potencia }}</p>
+        </div>
+        <div>
+          <span>Rapidez</span>
+          <p>{{ model_notes.rapidez }}</p>
+        </div>
+        <div>
+          <span>Memoria</span>
+          <p>{{ model_notes.memoria }}</p>
+        </div>
+        <div>
+          <span>Generacion</span>
+          <p>{{ model_notes.generacion }}</p>
+        </div>
+      </div>
+    </article>
+  </section>
+{% endblock %}
