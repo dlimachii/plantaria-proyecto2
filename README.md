@@ -21,7 +21,7 @@ Admin web:  http://127.0.0.1:8000/admin
 android/        Cliente Android Kotlin + Jetpack Compose + MapLibre
 backend/        API Laravel, Sanctum, panel admin, moderacion, analitica y tests
 analytics/      Scripts Python/pandas usados por el panel de analitica
-ai_lab/         Laboratorio Flask local para las demos IA del examen
+ai_lab/         Laboratorio Flask local para las demos de IA y servicios
 BBDD/           Exportacion SQL demo de la base de datos para revision en GitHub
 docs/           Referencia tecnica y API
 scripts/        Instalacion, validacion y apoyo para probar el APK
@@ -42,6 +42,32 @@ Esta copia local incluye `backend/vendor`, `analytics/.venv`, `backend/.env`, `a
 - Bloque de recursos del servidor en `/admin`: CPU, memoria, disco, energia estimada y CO2 estimado.
 - Analitica auxiliar con Python/pandas.
 - Laboratorio IA local para preparar Ollama, entrenamiento JSON, MCP, agente, RAG, RAG + IA, RAG empaquetado y CSS3D. Ya incluye demos funcionales de Ollama, entrenamiento JSON, MiniSaaS MCP, IA agentica, RAG raw con ChromaDB, RAG + IA con Ollama, RAG empaquetado en Flask y visualizacion CSS3D.
+
+## Relacion con asignaturas
+
+### SSGG
+
+Partes del proyecto usadas para justificar la parte de SSGG:
+
+- `backend/`: aplicacion Laravel, API REST, autenticacion con Sanctum, roles, permisos, panel de administracion, usuarios, moderacion, flags y actividad.
+- `backend/database/migrations/` y `backend/database/seeders/`: estructura versionada de la base de datos y datos demo reproducibles.
+- `BBDD/plantaria_demo.sql`: exportacion SQL reducida para que el profesor pueda revisar la base de datos desde GitHub.
+- `backend/app/Models/`, `backend/app/Http/Controllers/` y `backend/app/Http/Requests/`: logica de dominio, validacion, CRUD de registros, observaciones, perfiles y endpoints admin.
+- `backend/tests/`: pruebas funcionales de autenticacion, autorizacion, moderacion, registros, fotos, actividad y panel admin.
+- `android/`: cliente Android que consume el sistema de gestion mediante la API.
+- `docs/API.md`, `docs/REFERENCIA_TECNICA.md`, `backend/README.md`, `android/README.md` y `BBDD/README.md`: documentacion tecnica del sistema.
+
+### Servicios y Procesos
+
+Partes del proyecto usadas para justificar la parte de Servicios y Procesos:
+
+- `compose.yaml`: servicio local PostgreSQL/PostGIS levantado con Docker.
+- `scripts/start_local.sh`, `scripts/start_exam_stack.sh`, `scripts/start_ai_lab.sh`, `scripts/start_mobile_stack.sh` y `scripts/validate_project.sh`: arranque, coordinacion y validacion de procesos locales.
+- `backend/app/Services/ServerFootprintSnapshot.php`: lectura de recursos del servidor, CPU, memoria, disco, energia estimada y CO2.
+- `analytics/`: proceso auxiliar Python/pandas para generar analitica usada por el panel admin.
+- `ai_lab/`: servicio Flask local con rutas independientes para Ollama, entrenamiento JSON, MCP/MiniSaaS, agente, RAG, RAG + IA, RAG empaquetado y CSS3D.
+- Integracion con servicios HTTP locales: Laravel en `127.0.0.1:8000`, Flask en `127.0.0.1:5000` y Ollama en `127.0.0.1:11434`.
+- `scripts/install_project.sh`: instalacion reproducible de dependencias y preparacion de backend, Android y analitica.
 
 ## Requisitos
 
@@ -201,13 +227,11 @@ La app ya incluye:
 - `RAG empaquetado` en `/rag-flask`, con interfaz para que un usuario entrene su propio RAG.
 - `CSS3D` en `/css3d`, con tarjetas 3D generadas desde chunks recuperados por ChromaDB.
 
-Documento de entrega del examen:
+Los textos base y guiones de video de las demos estan separados por apartado en:
 
 ```text
-ENTREGA_EXAMEN_IA.md
+ai_lab/delivery/
 ```
-
-Ese archivo contiene los textos de 4 a 6 parrafos por pregunta y el guion de video de 1 a 3 minutos para cada apartado.
 
 ## Configuracion
 
@@ -243,8 +267,7 @@ plantas y observaciones iniciales. El esquema real completo esta en
 - `BBDD/README.md`: explicacion rapida de donde esta la BBDD y que contiene el SQL demo.
 - `docs/REFERENCIA_TECNICA.md`: arquitectura y puntos tecnicos principales.
 - `docs/API.md`: endpoints principales y ejemplos de payload.
-- `ENTREGA_EXAMEN_IA.md`: textos y guiones de video del examen IA.
-- `GUIA_USO_PLANTARIA_AI_LAB.md`: pruebas completas, preguntas recomendadas y resultados esperados.
+- `ai_lab/delivery/`: textos y guiones de video separados por demo IA.
 - `scripts/start_local.sh`: arranque local recomendado para Proyecto2.
 - `ai_lab/README.md`: arranque y estructura del laboratorio IA.
 - `android/README.md`: detalles del cliente Android.
