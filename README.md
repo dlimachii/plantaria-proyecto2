@@ -2,7 +2,9 @@
 
 Plantaria es el codigo final del TFG: una app Android para registrar plantas geolocalizadas con foto, mapa, observaciones y actividad de usuario. El proyecto incluye un backend Laravel con API REST, panel web de administracion, moderacion, analitica y estimacion de recursos/CO2 del servidor.
 
-Esta copia `Proyecto2` esta preparada para ejecutarse en local, sin SSH, VPS ni dominio propio. La variante Android `prod` apunta por defecto al backend local visto desde un emulador Android:
+Este repositorio contiene la parte necesaria para revisar, instalar y ejecutar el proyecto en local. No incluye dependencias generadas, credenciales privadas, builds, logs ni material auxiliar de defensa que no sea necesario para reproducir la aplicacion.
+
+La variante Android `prod` apunta por defecto al backend local visto desde un emulador Android:
 
 ```text
 http://10.0.2.2:8000/api/
@@ -25,11 +27,10 @@ ai_lab/         Laboratorio Flask local para las demos de IA y servicios
 BBDD/           Exportacion SQL demo de la base de datos para revision en GitHub
 docs/           Referencia tecnica y API
 scripts/        Instalacion, validacion y apoyo para probar el APK
-TFG/            Material auxiliar de defensa subido aparte del codigo
 compose.yaml    PostgreSQL/PostGIS local para desarrollo o pruebas
 ```
 
-Esta copia local incluye `backend/vendor`, `analytics/.venv`, `backend/.env`, `android/local.properties` y fotos demo para poder trabajar sin depender del VPS. Durante la validacion se genero tambien el APK debug local en `android/app/build/outputs/apk/prod/debug/`.
+El repositorio esta pensado para GitHub, por eso se excluyen `backend/vendor/`, entornos `.venv/`, `backend/.env`, `android/local.properties`, builds Android, logs, bases locales generadas y storage publico. Todo eso se reconstruye con los scripts y gestores de dependencias indicados abajo.
 
 ## Funcionalidades
 
@@ -47,7 +48,7 @@ Esta copia local incluye `backend/vendor`, `analytics/.venv`, `backend/.env`, `a
 
 ### SSGG
 
-Partes del proyecto usadas para justificar la parte de SSGG:
+Partes del proyecto usadas para justificar SSGG, entendida aqui como la parte de sistema de gestion de Plantaria:
 
 - `backend/`: aplicacion Laravel, API REST, autenticacion con Sanctum, roles, permisos, panel de administracion, usuarios, moderacion, flags y actividad.
 - `backend/database/migrations/` y `backend/database/seeders/`: estructura versionada de la base de datos y datos demo reproducibles.
@@ -82,7 +83,7 @@ Partes del proyecto usadas para justificar la parte de Servicios y Procesos:
 
 ## Instalacion rapida
 
-Desde la raiz de `Proyecto2`, el arranque local directo es:
+Desde la raiz del repositorio, el arranque local directo es:
 
 ```bash
 ./scripts/start_local.sh
@@ -97,7 +98,7 @@ chmod +x scripts/install_project.sh
 ./scripts/install_project.sh
 ```
 
-Para preparar el examen con un solo comando:
+Para levantar backend y laboratorio IA con un solo comando:
 
 ```bash
 ./scripts/start_exam_stack.sh
@@ -125,7 +126,7 @@ Opciones utiles:
 ./scripts/install_project.sh --skip-analytics
 ```
 
-`--migrate` requiere PostgreSQL funcionando. En esta copia local `backend/.env` y `backend/.env.example` ya incluyen credenciales demo:
+`--migrate` requiere PostgreSQL funcionando. La plantilla `backend/.env.example` incluye credenciales demo locales; el instalador crea `backend/.env` a partir de esa plantilla si no existe:
 
 ```text
 PLANTARIA_ADMIN_PASSWORD=PlantariaAdmin1
@@ -134,7 +135,7 @@ PLANTARIA_USER_PASSWORD=PlantariaUser1
 PLANTARIA_MOD_PASSWORD=PlantariaMod1
 ```
 
-Si esta copia deja de ser solo local, cambia esas contrasenas antes de compartirla.
+Si se usa fuera de una demo local, cambia esas contrasenas antes de compartirla o desplegarla.
 
 ## Backend
 
@@ -204,7 +205,7 @@ powershell -ExecutionPolicy Bypass -File scripts/install_debug_apk.ps1
 
 ## Plantaria AI Lab
 
-Arranque local del laboratorio del examen:
+Arranque local del laboratorio IA:
 
 ```bash
 ./scripts/start_ai_lab.sh
@@ -268,7 +269,7 @@ plantas y observaciones iniciales. El esquema real completo esta en
 - `docs/REFERENCIA_TECNICA.md`: arquitectura y puntos tecnicos principales.
 - `docs/API.md`: endpoints principales y ejemplos de payload.
 - `ai_lab/delivery/`: textos y guiones de video separados por demo IA.
-- `scripts/start_local.sh`: arranque local recomendado para Proyecto2.
+- `scripts/start_local.sh`: arranque local recomendado para este repositorio.
 - `ai_lab/README.md`: arranque y estructura del laboratorio IA.
 - `android/README.md`: detalles del cliente Android.
 - `backend/README.md`: detalles del backend.
@@ -296,4 +297,4 @@ Comprobaciones concretas de esta version:
 - No subir `backend/.env`, `android/local.properties`, `backend/vendor/`, `backend/node_modules/`, builds Android ni storage publico.
 - Las passwords de usuarios demo/admin se configuran en entorno.
 - El asistente SQL admin esta limitado a lectura.
-- CORS se configura por variable de entorno y en esta copia queda acotado a origenes locales.
+- CORS se configura por variable de entorno y en el entorno local queda acotado a origenes locales.
